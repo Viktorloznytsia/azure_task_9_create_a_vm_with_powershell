@@ -46,5 +46,6 @@ $vmConfig = New-AzVMConfig -VMName $vmName -VMSize $vmSize -SecurityType "Standa
 $vmConfig = Set-AzVMOperatingSystem -VM $vmConfig -Linux -ComputerName $vmName -Credential $vmCredential -DisablePasswordAuthentication
 $vmConfig = Set-AzVMSourceImage -VM $vmConfig -PublisherName "Canonical" -Offer "0001-com-ubuntu-server-jammy" -Skus "22_04-lts-arm64" -Version "latest"
 $vmConfig = Add-AzVMNetworkInterface -VM $vmConfig -Id $nic.Id
-$vmConfig = Add-AzVMSshPublicKey -VM $vmConfig -KeyData $sshKeyPublicKey -Path "/home/$vmUserName/.ssh/authorized_keys"
+$sshKeyResource = Get-AzSshKey -ResourceGroupName $resourceGroupName -Name $sshKeyName
+$vmConfig = Add-AzVMSshPublicKey -VM $vmConfig -KeyData $sshKeyResource.publicKey -Path "/home/$vmUserName/.ssh/authorized_keys"
 New-AzVM -ResourceGroupName $resourceGroupName -Location $location -VM $vmConfig
